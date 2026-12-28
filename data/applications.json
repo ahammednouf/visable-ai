@@ -1,0 +1,47 @@
+{
+  "applications": [
+    {
+      "id": "VA-2026-948215",
+      "status": "paid",
+      "createdAt": "2026-12-28T16:26:51.700629Z",
+      "updatedAt": "2026-12-28T16:28:11.189442Z",
+      "files": {
+        "passportFront": "front-25b136cf51.webp",
+        "passportBack": "back-bc7cf0aa61.jpg",
+        "photograph": "photo-1928db597e.jpg"
+      },
+      "ocr": {
+        "fullName": "ARJUN KUMAR",
+        "passportNumber": "M6317867",
+        "nationality": "INDIA",
+        "dateOfBirth": "1995-12-05",
+        "expiryDate": "2032-07-18",
+        "gender": "Male",
+        "placeOfBirth": "CHENNAI"
+      },
+      "personal": {
+        "fullName": "Velmora Clothes",
+        "passportNumber": "M6317867",
+        "nationality": "INDIA",
+        "dateOfBirth": "1995-12-05",
+        "expiryDate": "2032-07-18",
+        "gender": "Male",
+        "placeOfBirth": "CHENNAI"
+      },
+      "contact": {
+        "email": "velmorawears.in@gmail.com",
+        "phone": "00918888000111"
+      },
+      "visa": {
+        "type": "30",
+        "amount": 8900
+      },
+      "payment": {
+        "status": "paid",
+        "orderId": "order_26862bd9a9ff46",
+        "paymentId": "pay_demo_1798475291168",
+        "paidAt": "2026-12-28T16:28:11.189418Z"
+      }
+    }
+  ]
+}

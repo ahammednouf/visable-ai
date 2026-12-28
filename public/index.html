@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>visable.ai — Dubai Visit Visa</title>
+  <meta name="description" content="Get your Dubai Visit Visa in minutes. Just upload passport front & back + photo. Our OCR does the rest." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef2ff;
+  --border: #e2e8f0;
+  --success: #10b981;
+  --success-soft: #d1fae5;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 40px rgba(15, 23, 42, 0.1);
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+.btn-sm { padding: 8px 16px; font-size: 14px; }
+.btn-lg { padding: 14px 28px; font-size: 16px; }
+.btn-full { width: 100%; }
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
+}
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.btn-outline {
+  background: transparent;
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+}
+.btn-outline:hover { background: var(--primary-soft); }
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+.btn-ghost:hover { color: var(--text); }
+.btn-text {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* ===== Navbar ===== */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 18px;
+}
+.logo-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.logo-text { font-weight: 700; }
+.logo-text span { color: var(--primary); }
+.nav-links { display: flex; gap: 32px; }
+.nav-links a {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color 0.15s;
+}
+.nav-links a:hover { color: var(--text); }
+
+/* ===== Hero ===== */
+.hero {
+  padding: 80px 0 100px;
+  background: linear-gradient(180deg, #fff 0%, var(--bg) 100%);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.95fr;
+  gap: 60px;
+  align-items: center;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 100px;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin-bottom: 20px;
+}
+.gradient-text {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 18px;
+  color: var(--text-muted);
+  max-width: 480px;
+  margin-bottom: 32px;
+}
+.hero-ctas {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 48px;
+}
+.trust-row { display: flex; gap: 40px; }
+.trust-item { display: flex; flex-direction: column; }
+.trust-item strong { font-size: 22px; font-weight: 700; }
+.trust-item span { font-size: 13px; color: var(--text-muted); }
+
+/* Visa card */
+.hero-card { display: flex; justify-content: center; }
+.visa-preview {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 340px;
+}
+.visa-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.visa-preview h3 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.visa-price { font-size: 15px; color: var(--text-muted); margin-bottom: 20px; }
+.visa-price strong { font-size: 28px; color: var(--text); font-weight: 800; }
+.visa-features { margin-bottom: 28px; }
+.visa-features li { padding: 6px 0; font-size: 15px; color: var(--text-muted); }
+
+/* ===== Sections ===== */
+.section { padding: 90px 0; }
+.section-header { text-align: center; margin-bottom: 56px; }
+.section-header h2 {
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.section-header p {
+  font-size: 17px;
+  color: var(--text-muted);
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* How it works */
+.how { background: var(--surface); }
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+.step {
+  padding: 32px;
+  background: var(--bg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.step:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+.step-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 16px;
+  letter-spacing: 0.06em;
+}
+.step h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+.step p { font-size: 15px; color: var(--text-muted); }
+
+/* Pricing */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.price-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  position: relative;
+  transition: box-shadow 0.2s;
+}
+.price-card:hover { box-shadow: var(--shadow-lg); }
+.price-badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 14px;
+  border-radius: 100px;
+}
+.price-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+.price {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 4px;
+}
+.price-note { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+.price-card ul { margin-bottom: 28px; }
+.price-card li {
+  padding: 8px 0;
+  font-size: 15px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.price-card li:last-child { border-bottom: none; }
+
+/* ===== Apply Form ===== */
+.apply { background: var(--surface); }
+.apply-form {
+  max-width: 780px;
+  margin: 0 auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+}
+
+.form-section { margin-bottom: 36px; }
+.form-section h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.form-hint {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+
+/* Upload boxes - 3 columns */
+.upload-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.upload-box {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  min-height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, background 0.2s;
+  overflow: hidden;
+  position: relative;
+}
+.upload-box:hover,
+.upload-box.dragover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.upload-box.has-file {
+  border-style: solid;
+  border-color: var(--success);
+}
+.upload-content {
+  text-align: center;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.upload-icon { font-size: 28px; margin-bottom: 4px; }
+.upload-content strong { font-size: 14px; }
+.upload-content span {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+.upload-preview {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+}
+.upload-preview img {
+  max-height: 130px;
+  object-fit: contain;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* OCR Status */
+.ocr-status {
+  display: none;
+  margin-top: 24px;
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  align-items: center;
+  gap: 16px;
+}
+.ocr-status.active { display: flex; }
+.ocr-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.ocr-status.done .ocr-spinner {
+  border: none;
+  background: var(--success-soft);
+  color: var(--success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  animation: none;
+}
+.ocr-text strong { display: block; font-size: 15px; margin-bottom: 2px; }
+.ocr-text span { font-size: 13px; color: var(--text-muted); }
+
+/* Extracted data card */
+.extracted-card {
+  display: none;
+  margin-top: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.extracted-card.visible { display: block; }
+.extracted-card h4 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.extracted-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 24px;
+}
+.extracted-item label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.extracted-item input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 15px;
+  background: var(--bg);
+  transition: border-color 0.15s;
+}
+.extracted-item input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+.extracted-item.full { grid-column: 1 / -1; }
+
+/* Contact + Plan */
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 8px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.field input,
+.field select {
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 15px;
+  background: var(--surface);
+  transition: border-color 0.15s;
+}
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+/* Form footer */
+.form-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
+  margin-top: 8px;
+}
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  cursor: pointer;
+}
+.checkbox input {
+  margin-top: 3px;
+  accent-color: var(--primary);
+}
+.checkbox a { color: var(--primary); text-decoration: underline; }
+.secure-note {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 16px;
+}
+
+/* Success */
+.success-state {
+  text-align: center;
+  padding: 60px 40px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  max-width: 500px;
+  margin: 0 auto;
+}
+.success-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--success-soft);
+  color: var(--success);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 auto 24px;
+}
+.success-state h2 { font-size: 28px; margin-bottom: 12px; }
+.success-state p { color: var(--text-muted); margin-bottom: 12px; }
+.success-ref { font-size: 15px; margin-bottom: 28px !important; }
+
+/* FAQ */
+.faq-list { max-width: 680px; margin: 0 auto; }
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.faq-item summary {
+  padding: 18px 24px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: '+';
+  font-size: 20px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.faq-item[open] summary::after { content: '−'; }
+.faq-item p {
+  padding: 0 24px 20px;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+/* Footer */
+.footer {
+  background: #0f172a;
+  color: #94a3b8;
+  padding: 60px 0 40px;
+}
+.footer-inner { display: flex; flex-direction: column; gap: 32px; }
+.footer-brand .logo { color: #fff; margin-bottom: 12px; }
+.footer-brand p { font-size: 14px; max-width: 300px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+.footer-links a { font-size: 14px; transition: color 0.15s; }
+.footer-links a:hover { color: #fff; }
+.copyright {
+  font-size: 13px;
+  border-top: 1px solid #1e293b;
+  padding-top: 24px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+  .hero-card { order: -1; }
+  .steps { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .upload-grid { grid-template-columns: 1fr; }
+  .extracted-grid { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .trust-row { gap: 24px; }
+}
+@media (max-width: 480px) {
+  .hero { padding: 48px 0 64px; }
+  .section { padding: 64px 0; }
+  .apply-form { padding: 24px; }
+  .hero-ctas { flex-direction: column; }
+  .btn-lg { width: 100%; }
+}
+  </style>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="logo">
+        <span class="logo-mark">va</span>
+        <span class="logo-text">visable<span>.ai</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a href="#apply" class="btn btn-primary btn-sm">Apply Now</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="badge">✨ AI-Powered • Dubai Visit Visa</div>
+        <h1>Dubai visa in 48 hours.</h1>
+        <p class="hero-sub">
+          You just upload your passport and a photo. We do the rest — OCR, forms, submission, everything.
+        </p>
+        <div class="hero-ctas">
+          <a href="#apply" class="btn btn-primary btn-lg">Start Application →</a>
+          <a href="#how" class="btn btn-ghost btn-lg">See how it works</a>
+        </div>
+        <div class="trust-row">
+          <div class="trust-item">
+            <strong>98.7%</strong>
+            <span>Approval rate</span>
+          </div>
+          <div class="trust-item">
+            <strong>48h</strong>
+            <span>Typical delivery</span>
+          </div>
+          <div class="trust-item">
+            <strong>AI OCR</strong>
+            <span>Auto-fills data</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="visa-preview">
+          <div class="visa-header">
+            <span>🇦🇪</span>
+            <span>United Arab Emirates</span>
+          </div>
+          <h3>30-Day Visit Visa</h3>
+          <p class="visa-price">From <strong>$89</strong></p>
+          <ul class="visa-features">
+            <li>✓ Single entry</li>
+            <li>✓ Valid 60 days to enter</li>
+            <li>✓ Stay up to 30 days</li>
+            <li>✓ Fully digital e-visa</li>
+          </ul>
+          <a href="#apply" class="btn btn-primary btn-full">Apply in 2 minutes</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" class="section how">
+    <div class="container">
+      <div class="section-header">
+        <h2>Three simple steps</h2>
+        <p>No typing. No complicated forms. Upload once — AI does the rest.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>Upload passport + photo</h3>
+          <p>Front and back of your passport, plus a clear photo of yourself. That’s all we need.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>AI reads everything</h3>
+          <p>Our OCR extracts your name, passport number, nationality, dates — instantly and accurately.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>Get your e-visa</h3>
+          <p>We submit the application. You receive the approved Dubai e-visa by email, usually in 24–72 hours.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="section pricing">
+    <div class="container">
+      <div class="section-header">
+        <h2>Simple, transparent pricing</h2>
+        <p>One product. Clear options. No hidden fees.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-badge">Most Popular</div>
+          <h3>30-Day Visit Visa</h3>
+          <div class="price">$89</div>
+          <p class="price-note">Service + government fees</p>
+          <ul>
+            <li>Single entry</li>
+            <li>Stay up to 30 days</li>
+            <li>Valid 60 days to enter UAE</li>
+            <li>Typical delivery: 24–48 hrs</li>
+            <li>Live status tracking</li>
+          </ul>
+          <a href="#apply" class="btn btn-primary btn-full" data-plan="30">Choose 30-Day</a>
+        </div>
+        <div class="price-card">
+          <h3>60-Day Visit Visa</h3>
+          <div class="price">$149</div>
+          <p class="price-note">Service + government fees</p>
+          <ul>
+            <li>Single entry</li>
+            <li>Stay up to 60 days</li>
+            <li>Valid 60 days to enter UAE</li>
+            <li>Typical delivery: 24–72 hrs</li>
+            <li>Live status tracking</li>
+          </ul>
+          <a href="#apply" class="btn btn-outline btn-full" data-plan="60">Choose 60-Day</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Application Form -->
+  <section id="apply" class="section apply">
+    <div class="container">
+      <div class="section-header">
+        <h2>Start your application</h2>
+        <p>Upload passport front & back + your photo. Our AI extracts everything automatically.</p>
+      </div>
+
+      <form id="visa-form" class="apply-form" novalidate>
+        <!-- Upload Section -->
+        <div class="form-section">
+          <h3>Upload documents</h3>
+          <p class="form-hint">Clear, well-lit images. Make sure all text on the passport is readable.</p>
+
+          <div class="upload-grid">
+            <!-- Passport Front -->
+            <div class="upload-box" id="front-box">
+              <input type="file" id="passportFront" accept="image/*,.pdf" required hidden />
+              <div class="upload-content" id="front-content">
+                <div class="upload-icon">📄</div>
+                <strong>Passport Front</strong>
+                <span>Bio-data page</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('passportFront').click()">Choose file</button>
+              </div>
+              <div class="upload-preview" id="front-preview" hidden>
+                <img id="front-img" alt="Passport front" />
+                <div class="preview-actions">
+                  <span id="front-name"></span>
+                  <button type="button" class="btn-text" onclick="clearFile('front')">Remove</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Passport Back -->
+            <div class="upload-box" id="back-box">
+              <input type="file" id="passportBack" accept="image/*,.pdf" required hidden />
+              <div class="upload-content" id="back-content">
+                <div class="upload-icon">📄</div>
+                <strong>Passport Back</strong>
+                <span>Last page / observations</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('passportBack').click()">Choose file</button>
+              </div>
+              <div class="upload-preview" id="back-preview" hidden>
+                <img id="back-img" alt="Passport back" />
+                <div class="preview-actions">
+                  <span id="back-name"></span>
+                  <button type="button" class="btn-text" onclick="clearFile('back')">Remove</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Photograph -->
+            <div class="upload-box" id="photo-box">
+              <input type="file" id="photograph" accept="image/*" required hidden />
+              <div class="upload-content" id="photo-content">
+                <div class="upload-icon">📸</div>
+                <strong>Photograph</strong>
+                <span>Clear face photo</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('photograph').click()">Choose file</button>
+              </div>
+              <div class="upload-preview" id="photo-preview" hidden>
+                <img id="photo-img" alt="Photograph" />
+                <div class="preview-actions">
+                  <span id="photo-name"></span>
+                  <button type="button" class="btn-text" onclick="clearFile('photo')">Remove</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- OCR Status -->
+          <div class="ocr-status" id="ocr-status">
+            <div class="ocr-spinner" id="ocr-spinner"></div>
+            <div class="ocr-text">
+              <strong id="ocr-title">Reading your passport…</strong>
+              <span id="ocr-desc">Extracting name, passport number, nationality and dates</span>
+            </div>
+          </div>
+
+          <!-- Extracted Data (auto-filled by OCR) -->
+          <div class="extracted-card" id="extracted-card">
+            <h4>✅ Data extracted by AI — review & edit if needed</h4>
+            <div class="extracted-grid">
+              <div class="extracted-item full">
+                <label>Full Name</label>
+                <input type="text" id="fullName" name="fullName" placeholder="As on passport" required />
+              </div>
+              <div class="extracted-item">
+                <label>Passport Number</label>
+                <input type="text" id="passportNumber" name="passportNumber" required />
+              </div>
+              <div class="extracted-item">
+                <label>Nationality</label>
+                <input type="text" id="nationality" name="nationality" required />
+              </div>
+              <div class="extracted-item">
+                <label>Date of Birth</label>
+                <input type="text" id="dob" name="dob" placeholder="YYYY-MM-DD" required />
+              </div>
+              <div class="extracted-item">
+                <label>Passport Expiry</label>
+                <input type="text" id="expiry" name="expiry" placeholder="YYYY-MM-DD" required />
+              </div>
+              <div class="extracted-item">
+                <label>Gender</label>
+                <input type="text" id="gender" name="gender" placeholder="Male / Female" />
+              </div>
+              <div class="extracted-item">
+                <label>Place of Birth</label>
+                <input type="text" id="pob" name="pob" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact + Plan -->
+        <div class="form-section">
+          <h3>Contact & visa type</h3>
+          <p class="form-hint">So we can send your e-visa and updates.</p>
+          <div class="contact-grid">
+            <div class="field">
+              <label for="email">Email address</label>
+              <input type="email" id="email" name="email" placeholder="you@email.com" required />
+            </div>
+            <div class="field">
+              <label for="phone">Phone number</label>
+              <input type="tel" id="phone" name="phone" placeholder="+1 234 567 8900" required />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="plan">Visa type</label>
+              <select id="plan" name="plan" required>
+                <option value="30">30-Day Visit Visa — $89</option>
+                <option value="60">60-Day Visit Visa — $149</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <label class="checkbox">
+            <input type="checkbox" id="terms" required />
+            <span>I confirm the information is accurate and I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</span>
+          </label>
+          <button type="submit" class="btn btn-primary btn-lg btn-full" id="submit-btn">
+            Submit Application — Pay Securely
+          </button>
+          <p class="secure-note">🔒 Documents encrypted. AI processes them securely. Never shared without consent.</p>
+        </div>
+      </form>
+
+      <!-- Success -->
+      <div id="success-state" class="success-state" hidden>
+        <div class="success-icon">✓</div>
+        <h2>Application received!</h2>
+        <p>We’ve got your documents and extracted data. You’ll receive a confirmation email shortly with your application ID and live tracking link.</p>
+        <p class="success-ref">Reference: <strong id="ref-id">VA-2026-XXXX</strong></p>
+        <a href="#" class="btn btn-primary" onclick="location.reload()">Submit another</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section faq">
+    <div class="container">
+      <div class="section-header">
+        <h2>Frequently asked questions</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Do I really only need to upload documents?</summary>
+          <p>Yes. Upload passport front, passport back, and a photo. Our OCR automatically reads your name, passport number, nationality, date of birth and expiry. You only review the extracted data and add your email + phone.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How accurate is the OCR?</summary>
+          <p>Our AI is trained on passport layouts from 100+ countries. You can always edit any field if something looks wrong before submitting.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How long does it take to get the visa?</summary>
+          <p>Most applications are processed within 24–72 hours. You’ll see live status updates after submission.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Is this an official e-visa?</summary>
+          <p>Yes. The visa is issued by the UAE authorities. You receive a digital e-visa that you can print or show on your phone at immigration.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What if my application is rejected?</summary>
+          <p>If rejected for reasons outside our control, we refund the service fee. Government fees are non-refundable as per UAE policy. We’ll explain the reason so you can re-apply correctly.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="#" class="logo">
+          <span class="logo-mark">va</span>
+          <span class="logo-text" style="color:#fff">visable<span style="color:#a5b4fc">.ai</span></span>
+        </a>
+        <p>AI-powered Dubai Visit Visas. Upload passport. We handle everything.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="#">Support</a>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+      </div>
+      <p class="copyright">© 2026 visable.ai. Not affiliated with the Government of UAE. We act as an authorized visa processing partner.</p>
+    </div>
+  </footer>
+
+  <script>
+// ===== Config =====
+const API = window.location.origin; // same server
+let currentApplicationId = null;
+
+// ===== Upload helpers =====
+const uploads = {
+  front: { input: 'passportFront', box: 'front-box', content: 'front-content', preview: 'front-preview', img: 'front-img', name: 'front-name' },
+  back:  { input: 'passportBack',  box: 'back-box',  content: 'back-content',  preview: 'back-preview',  img: 'back-img',  name: 'back-name' },
+  photo: { input: 'photograph',    box: 'photo-box', content: 'photo-content', preview: 'photo-preview', img: 'photo-img', name: 'photo-name' }
+};
+
+function setupUpload(key) {
+  const cfg = uploads[key];
+  const input = document.getElementById(cfg.input);
+  const box = document.getElementById(cfg.box);
+
+  ['dragenter', 'dragover'].forEach(evt => {
+    box.addEventListener(evt, e => { e.preventDefault(); box.classList.add('dragover'); });
+  });
+  ['dragleave', 'drop'].forEach(evt => {
+    box.addEventListener(evt, e => { e.preventDefault(); box.classList.remove('dragover'); });
+  });
+  box.addEventListener('drop', e => {
+    if (e.dataTransfer.files.length) {
+      input.files = e.dataTransfer.files;
+      handleFile(key);
+    }
+  });
+  input.addEventListener('change', () => handleFile(key));
+}
+
+function handleFile(key) {
+  const cfg = uploads[key];
+  const input = document.getElementById(cfg.input);
+  const content = document.getElementById(cfg.content);
+  const preview = document.getElementById(cfg.preview);
+  const img = document.getElementById(cfg.img);
+  const nameEl = document.getElementById(cfg.name);
+  const box = document.getElementById(cfg.box);
+  const file = input.files[0];
+  if (!file) return;
+
+  if (file.size > 10 * 1024 * 1024) {
+    alert('File too large. Keep under 10MB.');
+    input.value = '';
+    return;
+  }
+
+  nameEl.textContent = file.name.length > 18 ? file.name.slice(0, 15) + '…' : file.name;
+  box.classList.add('has-file');
+
+  if (file.type.startsWith('image/')) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      img.src = e.target.result;
+      content.hidden = true;
+      preview.hidden = false;
+      checkAndUpload();
+    };
+    reader.readAsDataURL(file);
+  } else {
+    img.src = '';
+    content.hidden = true;
+    preview.hidden = false;
+    checkAndUpload();
+  }
+}
+
+function clearFile(key) {
+  const cfg = uploads[key];
+  document.getElementById(cfg.input).value = '';
+  document.getElementById(cfg.content).hidden = false;
+  document.getElementById(cfg.preview).hidden = true;
+  document.getElementById(cfg.img).src = '';
+  document.getElementById(cfg.box).classList.remove('has-file');
+  currentApplicationId = null;
+
+  if (key === 'front' || key === 'back') {
+    document.getElementById('extracted-card').classList.remove('visible');
+    document.getElementById('ocr-status').classList.remove('active', 'done');
+  }
+}
+
+Object.keys(uploads).forEach(setupUpload);
+
+// ===== Upload to Backend + OCR =====
+function checkAndUpload() {
+  const front = document.getElementById('passportFront').files[0];
+  const back = document.getElementById('passportBack').files[0];
+  const photo = document.getElementById('photograph').files[0];
+
+  // Need all 3 files before calling backend
+  if (front && back && photo) {
+    uploadToBackend(front, back, photo);
+  }
+}
+
+async function uploadToBackend(front, back, photo) {
+  const status = document.getElementById('ocr-status');
+  const spinner = document.getElementById('ocr-spinner');
+  const title = document.getElementById('ocr-title');
+  const desc = document.getElementById('ocr-desc');
+  const card = document.getElementById('extracted-card');
+
+  status.classList.add('active');
+  status.classList.remove('done');
+  spinner.textContent = '';
+  title.textContent = 'Uploading & reading passport…';
+  desc.textContent = 'Sending documents securely to our AI';
+
+  const formData = new FormData();
+  formData.append('passportFront', front);
+  formData.append('passportBack', back);
+  formData.append('photograph', photo);
+
+  try {
+    const res = await fetch(API + '/api/upload', {
+      method: 'POST',
+      body: formData
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.error || 'Upload failed');
+
+    currentApplicationId = data.applicationId;
+
+    // Fill OCR results
+    const ocr = data.ocr;
+    document.getElementById('fullName').value = ocr.fullName || '';
+    document.getElementById('passportNumber').value = ocr.passportNumber || '';
+    document.getElementById('nationality').value = ocr.nationality || '';
+    document.getElementById('dob').value = ocr.dateOfBirth || '';
+    document.getElementById('expiry').value = ocr.expiryDate || '';
+    document.getElementById('gender').value = ocr.gender || '';
+    document.getElementById('pob').value = ocr.placeOfBirth || '';
+
+    status.classList.add('done');
+    spinner.textContent = '✓';
+    title.textContent = 'OCR complete';
+    desc.textContent = 'Data extracted. Application ID: ' + data.applicationId;
+
+    card.classList.add('visible');
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  } catch (err) {
+    console.error(err);
+    status.classList.remove('active');
+    alert('Upload failed: ' + err.message + '\\n\\nMake sure the backend is running.');
+  }
+}
+
+
+// ===== Plan selection =====
+document.querySelectorAll('[data-plan]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.getElementById('plan').value = btn.getAttribute('data-plan');
+  });
+});
+
+// ===== Form Submit → Update + Razorpay Payment =====
+const form = document.getElementById('visa-form');
+const successState = document.getElementById('success-state');
+const submitBtn = document.getElementById('submit-btn');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  if (!currentApplicationId) {
+    alert('Please upload all documents first and wait for OCR.');
+    return;
+  }
+
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Processing…';
+
+  try {
+    // 1. Update application with reviewed data + contact
+    const personal = {
+      fullName: document.getElementById('fullName').value,
+      passportNumber: document.getElementById('passportNumber').value,
+      nationality: document.getElementById('nationality').value,
+      dateOfBirth: document.getElementById('dob').value,
+      expiryDate: document.getElementById('expiry').value,
+      gender: document.getElementById('gender').value,
+      placeOfBirth: document.getElementById('pob').value
+    };
+
+    const patchRes = await fetch(API + '/api/application/' + currentApplicationId, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        personal,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        visaType: document.getElementById('plan').value
+      })
+    });
+
+    const patchData = await patchRes.json();
+    if (!patchRes.ok) throw new Error(patchData.error || 'Update failed');
+
+    // 2. Create payment order
+    const orderRes = await fetch(API + '/api/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ applicationId: currentApplicationId })
+    });
+
+    const orderData = await orderRes.json();
+    if (!orderRes.ok) throw new Error(orderData.error || 'Order creation failed');
+
+    // 3. Open Razorpay (or demo fallback if test key placeholder)
+    const isDemoKey = !orderData.key || orderData.key.includes('XXXXXXXX');
+
+    if (isDemoKey) {
+      // DEMO MODE — auto confirm (replace key in backend for real payments)
+      submitBtn.textContent = 'Confirming payment…';
+      const payRes = await fetch(API + '/api/confirm-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          applicationId: currentApplicationId,
+          orderId: orderData.orderId,
+          paymentId: 'pay_demo_' + Date.now()
+        })
+      });
+      const payData = await payRes.json();
+      if (!payRes.ok) throw new Error(payData.error || 'Payment failed');
+
+      document.getElementById('ref-id').textContent = currentApplicationId;
+      form.hidden = true;
+      successState.hidden = false;
+      successState.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      // REAL RAZORPAY
+      const options = {
+        key: orderData.key,
+        amount: orderData.amount,
+        currency: orderData.currency || 'INR',
+        name: orderData.name || 'visable.ai',
+        description: orderData.description,
+        order_id: orderData.orderId,
+        prefill: orderData.prefill || {},
+        theme: { color: '#4f46e5' },
+        handler: async function (response) {
+          // Payment success
+          const payRes = await fetch(API + '/api/confirm-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              applicationId: currentApplicationId,
+              orderId: response.razorpay_order_id,
+              paymentId: response.razorpay_payment_id
+            })
+          });
+          const payData = await payRes.json();
+          if (payData.success) {
+            document.getElementById('ref-id').textContent = currentApplicationId;
+            form.hidden = true;
+            successState.hidden = false;
+            successState.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else {
+            alert('Payment verification failed');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Application — Pay Securely';
+          }
+        },
+        modal: {
+          ondismiss: function () {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Application — Pay Securely';
+          }
+        }
+      };
+      const rzp = new Razorpay(options);
+      rzp.open();
+    }
+
+  } catch (err) {
+    console.error(err);
+    alert('Error: ' + err.message);
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Submit Application — Pay Securely';
+  }
+});
+
+  </script>
+</body>
+</html>
