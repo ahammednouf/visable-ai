@@ -701,7 +701,7 @@ ul { list-style: none; }
             <span>United Arab Emirates</span>
           </div>
           <h3>30-Day Visit Visa</h3>
-          <p class="visa-price">From <strong>$89</strong></p>
+          <p class="visa-price">From <strong id="hero-price">$89</strong></p>
           <ul class="visa-features">
             <li>✓ Single entry</li>
             <li>✓ Valid 60 days to enter</li>
@@ -752,8 +752,8 @@ ul { list-style: none; }
         <div class="price-card">
           <div class="price-badge">Most Popular</div>
           <h3>30-Day Visit Visa</h3>
-          <div class="price">$89</div>
-          <p class="price-note">Service + government fees</p>
+          <div class="price" id="price-30">$89</div>
+          <p class="price-note" id="price-note-30">Service + government fees</p>
           <ul>
             <li>Single entry</li>
             <li>Stay up to 30 days</li>
@@ -765,8 +765,8 @@ ul { list-style: none; }
         </div>
         <div class="price-card">
           <h3>60-Day Visit Visa</h3>
-          <div class="price">$149</div>
-          <p class="price-note">Service + government fees</p>
+          <div class="price" id="price-60">$149</div>
+          <p class="price-note" id="price-note-60">Service + government fees</p>
           <ul>
             <li>Single entry</li>
             <li>Stay up to 60 days</li>
@@ -911,8 +911,8 @@ ul { list-style: none; }
             <div class="field" style="grid-column: 1 / -1;">
               <label for="plan">Visa type</label>
               <select id="plan" name="plan" required>
-                <option value="30">30-Day Visit Visa — $89</option>
-                <option value="60">60-Day Visit Visa — $149</option>
+                <option value="30" id="opt-30">30-Day Visit Visa — $89</option>
+                <option value="60" id="opt-60">60-Day Visit Visa — $149</option>
               </select>
             </div>
           </div>
@@ -1287,6 +1287,42 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
-  </script>
+  
+// ===== Auto currency by location =====
+const PRICES = {
+  IN: { currency: 'INR', symbol: '₹', p30: 7499, p60: 12499, note: 'Service + government fees (incl. GST)' },
+  AE: { currency: 'AED', symbol: 'AED ', p30: 329, p60: 549, note: 'Service + government fees' },
+  DEFAULT: { currency: 'AED', symbol: 'AED ', p30: 329, p60: 549, note: 'Service + government fees' },
+};
+
+function formatPrice(amount, symbol, currency) {
+  if (currency === 'INR') return symbol + amount.toLocaleString('en-IN');
+  return symbol + amount;
+}
+
+function applyPrices(cfg) {
+  const el = (id) => document.getElementById(id);
+  if (el('hero-price')) el('hero-price').textContent = formatPrice(cfg.p30, cfg.symbol, cfg.currency);
+  if (el('price-30')) el('price-30').textContent = formatPrice(cfg.p30, cfg.symbol, cfg.currency);
+  if (el('price-60')) el('price-60').textContent = formatPrice(cfg.p60, cfg.symbol, cfg.currency);
+  if (el('price-note-30')) el('price-note-30').textContent = cfg.note;
+  if (el('price-note-60')) el('price-note-60').textContent = cfg.note;
+  if (el('opt-30')) el('opt-30').textContent = '30-Day Visit Visa — ' + formatPrice(cfg.p30, cfg.symbol, cfg.currency);
+  if (el('opt-60')) el('opt-60').textContent = '60-Day Visit Visa — ' + formatPrice(cfg.p60, cfg.symbol, cfg.currency);
+  window.__visaCurrency = cfg.currency;
+  window.__visaPrices = cfg;
+}
+
+// Detect country via free IP API
+fetch('https://ipapi.co/json/')
+  .then(r => r.json())
+  .then(data => {
+    const cc = (data && data.country_code) || 'AE';
+    const cfg = PRICES[cc] || PRICES.DEFAULT;
+    applyPrices(cfg);
+  })
+  .catch(() => applyPrices(PRICES.DEFAULT));
+
+</script>
 </body>
 </html>
