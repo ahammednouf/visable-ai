@@ -195,7 +195,7 @@ async def upload_documents(passportFront: UploadFile = File(...), passportBack: 
     db["applications"].insert(0, application)
     write_db(db)
 
-    return {"success": True, "applicationId": app_id, "ocr": personal, "ocrSource": ocr.get("_source", "simulated"), "message": "OCR completed"}
+    return {"success": True, "applicationId": app_id, "ocr": personal, "ocrSource": ocr.get("_source", "simulated"), "message": "OCR completed", "debug": {"source": ocr.get("_source"), "hasMindeeKey": bool(MINDEE_API_KEY)}}
 
 @app.patch("/api/application/{app_id}")
 def update_application(app_id: str, body: UpdateApplication):
@@ -293,6 +293,33 @@ def delete_application(app_id: str):
         raise HTTPException(404, "Not found")
     write_db(db)
     return {"success": True}
+
+
+@app.get("/api/ocr-debug")
+async def ocr_debug():
+    """Check if Mindee key works"""
+    info = {
+        "has_key": bool(MINDEE_API_KEY),
+        "key_prefix": (MINDEE_API_KEY[:8] + "...") if MINDEE_API_KEY else None,
+    }
+    if not MINDEE_API_KEY:
+        info["error"] = "MINDEE_API_KEY not set"
+        return info
+    try:
+        import httpx
+        # Minimal test - list or invalid call to see auth
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            # Use a tiny fake request to test auth
+            resp = await client.get(
+                "https://api.mindee.net/v1/products/mindee/passport/v1",
+                headers={"Authorization": f"Token {MINDEE_API_KEY}"},
+            )
+            info["auth_status"] = resp.status_code
+            info["auth_body"] = resp.text[:300]
+    except Exception as e:
+        info["exception"] = str(e)
+    return info
+
 
 app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
 
