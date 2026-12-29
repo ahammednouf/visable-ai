@@ -356,13 +356,14 @@ ul { list-style: none; }
   border: 2px dashed var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  min-height: 210px;
+  min-height: 220px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
   overflow: hidden;
   position: relative;
+  cursor: pointer;
 }
 .upload-box:hover,
 .upload-box.dragover {
@@ -371,45 +372,74 @@ ul { list-style: none; }
 }
 .upload-box.has-file {
   border-style: solid;
-  border-color: var(--success);
+  border-color: #22c55e;
+  background: #f0fdf4;
+  cursor: default;
 }
 .upload-content {
   text-align: center;
-  padding: 20px 12px;
+  padding: 24px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
-.upload-icon { font-size: 28px; margin-bottom: 4px; }
-.upload-content strong { font-size: 14px; }
+.upload-icon { font-size: 32px; margin-bottom: 4px; }
+.upload-content strong { font-size: 15px; font-weight: 700; }
 .upload-content span {
   font-size: 12px;
   color: var(--text-muted);
-  margin-bottom: 6px;
   line-height: 1.4;
 }
 .upload-preview {
-  width: 100%;
-  height: 100%;
-  display: flex;
+  position: absolute;
+  inset: 0;
+  display: none;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  background: #f8fafc;
   padding: 12px;
 }
+.upload-box.has-file .upload-content { display: none; }
+.upload-box.has-file .upload-preview { display: flex; }
 .upload-preview img {
-  max-height: 130px;
-  object-fit: contain;
-  border-radius: 8px;
-  margin-bottom: 10px;
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
 }
 .preview-actions {
+  margin-top: 10px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
   font-size: 12px;
   color: var(--text-muted);
 }
+.preview-actions span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 120px;
+  font-weight: 500;
+  color: var(--text);
+}
+.btn-text {
+  background: none;
+  border: none;
+  color: #ef4444;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.btn-text:hover { background: #fef2f2; }
 
 /* OCR Status */
 .ocr-status {
@@ -1067,15 +1097,12 @@ function handleFile(key) {
     const reader = new FileReader();
     reader.onload = e => {
       img.src = e.target.result;
-      content.hidden = true;
-      preview.hidden = false;
       checkAndUpload();
     };
     reader.readAsDataURL(file);
   } else {
     img.src = '';
-    content.hidden = true;
-    preview.hidden = false;
+    img.alt = 'PDF uploaded';
     checkAndUpload();
   }
 }
@@ -1083,8 +1110,6 @@ function handleFile(key) {
 function clearFile(key) {
   const cfg = uploads[key];
   document.getElementById(cfg.input).value = '';
-  document.getElementById(cfg.content).hidden = false;
-  document.getElementById(cfg.preview).hidden = true;
   document.getElementById(cfg.img).src = '';
   document.getElementById(cfg.box).classList.remove('has-file');
   currentApplicationId = null;
