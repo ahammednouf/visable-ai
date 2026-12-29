@@ -701,7 +701,7 @@ ul { list-style: none; }
             <span>United Arab Emirates</span>
           </div>
           <h3>30-Day Visit Visa</h3>
-          <p class="visa-price">From <strong id="hero-price">$89</strong></p>
+          <p class="visa-price">From <strong id="hero-price">₹7,499</strong></p>
           <ul class="visa-features">
             <li>✓ Single entry</li>
             <li>✓ Valid 60 days to enter</li>
@@ -752,7 +752,7 @@ ul { list-style: none; }
         <div class="price-card">
           <div class="price-badge">Most Popular</div>
           <h3>30-Day Visit Visa</h3>
-          <div class="price" id="price-30">$89</div>
+          <div class="price" id="price-30">₹7,499</div>
           <p class="price-note" id="price-note-30">Service + government fees</p>
           <ul>
             <li>Single entry</li>
@@ -765,7 +765,7 @@ ul { list-style: none; }
         </div>
         <div class="price-card">
           <h3>60-Day Visit Visa</h3>
-          <div class="price" id="price-60">$149</div>
+          <div class="price" id="price-60">₹12,499</div>
           <p class="price-note" id="price-note-60">Service + government fees</p>
           <ul>
             <li>Single entry</li>
@@ -911,8 +911,8 @@ ul { list-style: none; }
             <div class="field" style="grid-column: 1 / -1;">
               <label for="plan">Visa type</label>
               <select id="plan" name="plan" required>
-                <option value="30" id="opt-30">30-Day Visit Visa — $89</option>
-                <option value="60" id="opt-60">60-Day Visit Visa — $149</option>
+                <option value="30" id="opt-30">30-Day Visit Visa — ₹7,499</option>
+                <option value="60" id="opt-60">60-Day Visit Visa — ₹12,499</option>
               </select>
             </div>
           </div>
@@ -1292,7 +1292,7 @@ form.addEventListener('submit', async (e) => {
 const PRICES = {
   IN: { currency: 'INR', symbol: '₹', p30: 7499, p60: 12499, note: 'Service + government fees (incl. GST)' },
   AE: { currency: 'AED', symbol: 'AED ', p30: 329, p60: 549, note: 'Service + government fees' },
-  DEFAULT: { currency: 'AED', symbol: 'AED ', p30: 329, p60: 549, note: 'Service + government fees' },
+  DEFAULT: { currency: 'INR', symbol: '₹', p30: 7499, p60: 12499, note: 'Service + government fees (incl. GST)' },
 };
 
 function formatPrice(amount, symbol, currency) {
@@ -1313,15 +1313,21 @@ function applyPrices(cfg) {
   window.__visaPrices = cfg;
 }
 
-// Detect country via free IP API
+// Detect country — default INR, AED only for UAE
+applyPrices(PRICES.DEFAULT); // show INR immediately
+function setByCountry(cc) {
+  const cfg = (cc === 'AE') ? PRICES.AE : (cc === 'IN' ? PRICES.IN : PRICES.DEFAULT);
+  applyPrices(cfg);
+}
 fetch('https://ipapi.co/json/')
   .then(r => r.json())
-  .then(data => {
-    const cc = (data && data.country_code) || 'AE';
-    const cfg = PRICES[cc] || PRICES.DEFAULT;
-    applyPrices(cfg);
-  })
-  .catch(() => applyPrices(PRICES.DEFAULT));
+  .then(data => { if (data && data.country_code) setByCountry(data.country_code); })
+  .catch(() => {
+    fetch('https://ip-api.com/json/?fields=countryCode')
+      .then(r => r.json())
+      .then(data => { if (data && data.countryCode) setByCountry(data.countryCode); })
+      .catch(() => {});
+  });
 
 </script>
 </body>
