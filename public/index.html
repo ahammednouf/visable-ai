@@ -2,12 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>visable.ai — Dubai Visit Visa</title>
-  <meta name="description" content="Get your Dubai Visit Visa in minutes. Just upload passport front & back + photo. Our OCR does the rest." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>visable.ai — Dubai Visit Visa in 48 hours</title>
+  <meta name="description" content="Get your Dubai Visit Visa in 48 hours. Just upload passport and photo. AI does the rest." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="dns-prefetch" href="https://ipapi.co" />
+  <link rel="dns-prefetch" href="https://checkout.razorpay.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
   <style>
 /* ===== Reset & Base ===== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -646,6 +653,16 @@ ul { list-style: none; }
   .hero-ctas { flex-direction: column; }
   .btn-lg { width: 100%; }
 }
+  
+/* Performance */
+img { content-visibility: auto; }
+.section { content-visibility: auto; contain-intrinsic-size: 1px 600px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+/* Faster taps on mobile */
+a, button, .btn, .upload-box { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
   </style>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
