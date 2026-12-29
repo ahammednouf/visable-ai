@@ -1,6 +1,6 @@
 """
 visable.ai — Dubai Visit Visa Backend
-FastAPI + local storage + OCR simulation + payment flow
+FastAPI + Mindee OCR + Razorpay-ready + improved admin
 """
 
 import os
@@ -11,13 +11,17 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-# ===== Paths =====
+# ===== Config =====
+RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "rzp_test_XXXXXXXX")
+RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
+MINDEE_API_KEY = os.getenv("MINDEE_API_KEY", "")
+
 BASE = Path(__file__).parent
 UPLOAD_DIR = BASE / "uploads"
 DATA_DIR = BASE / "data"
@@ -28,8 +32,7 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 DATA_DIR.mkdir(exist_ok=True)
 PUBLIC_DIR.mkdir(exist_ok=True)
 
-# ===== App =====
-app = FastAPI(title="visable.ai", version="1.0.0")
+app = FastAPI(title="visable.ai", version="1.1.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -39,7 +42,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ===== DB helpers =====
 def read_db():
     if not DB_FILE.exists():
         DB_FILE.write_text(json.dumps({"applications": []}, indent=2))
@@ -51,54 +53,66 @@ def write_db(data):
 def now():
     return datetime.utcnow().isoformat() + "Z"
 
-# ===== OCR Simulation =====
 def simulate_ocr():
     samples = [
-        {
-            "fullName": "RAHUL SHARMA",
-            "passportNumber": f"Z{random.randint(1000000, 9999999)}",
-            "nationality": "INDIA",
-            "dateOfBirth": "1992-08-14",
-            "expiryDate": "2031-05-22",
-            "gender": "Male",
-            "placeOfBirth": "MUMBAI",
-        },
-        {
-            "fullName": "PRIYA PATEL",
-            "passportNumber": f"S{random.randint(1000000, 9999999)}",
-            "nationality": "INDIA",
-            "dateOfBirth": "1988-03-21",
-            "expiryDate": "2029-11-10",
-            "gender": "Female",
-            "placeOfBirth": "AHMEDABAD",
-        },
-        {
-            "fullName": "ARJUN KUMAR",
-            "passportNumber": f"M{random.randint(1000000, 9999999)}",
-            "nationality": "INDIA",
-            "dateOfBirth": "1995-12-05",
-            "expiryDate": "2032-07-18",
-            "gender": "Male",
-            "placeOfBirth": "CHENNAI",
-        },
-        {
-            "fullName": "SNEHA REDDY",
-            "passportNumber": f"T{random.randint(1000000, 9999999)}",
-            "nationality": "INDIA",
-            "dateOfBirth": "1990-06-30",
-            "expiryDate": "2030-01-15",
-            "gender": "Female",
-            "placeOfBirth": "HYDERABAD",
-        },
+        {"fullName": "RAHUL SHARMA", "passportNumber": f"Z{random.randint(1000000,9999999)}", "nationality": "INDIA", "dateOfBirth": "1992-08-14", "expiryDate": "2031-05-22", "gender": "Male", "placeOfBirth": "MUMBAI"},
+        {"fullName": "PRIYA PATEL", "passportNumber": f"S{random.randint(1000000,9999999)}", "nationality": "INDIA", "dateOfBirth": "1988-03-21", "expiryDate": "2029-11-10", "gender": "Female", "placeOfBirth": "AHMEDABAD"},
+        {"fullName": "ARJUN KUMAR", "passportNumber": f"M{random.randint(1000000,9999999)}", "nationality": "INDIA", "dateOfBirth": "1995-12-05", "expiryDate": "2032-07-18", "gender": "Male", "placeOfBirth": "CHENNAI"},
     ]
     return random.choice(samples)
 
-# ===== Models =====
+async def run_mindee_ocr(file_path: Path):
+    if not MINDEE_API_KEY:
+        return None
+    try:
+        import httpx
+        url = "https://api.mindee.net/v1/products/mindee/passport/v1/predict"
+        headers = {"Authorization": f"Token {MINDEE_API_KEY}"}
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            with open(file_path, "rb") as f:
+                files = {"document": (file_path.name, f, "image/jpeg")}
+                resp = await client.post(url, headers=headers, files=files)
+        if resp.status_code != 200:
+            print("Mindee error:", resp.status_code, resp.text[:200])
+            return None
+        data = resp.json()
+        doc = data.get("document", {}).get("inference", {}).get("prediction", {})
+        def val(field):
+            item = doc.get(field, {})
+            return item.get("value") if isinstance(item, dict) else ""
+        given = val("given_names") or ""
+        surname = val("surname") or ""
+        full_name = f"{given} {surname}".strip()
+        return {
+            "fullName": full_name.upper(),
+            "passportNumber": (val("id_number") or "").upper(),
+            "nationality": (val("country") or val("nationality") or "").upper(),
+            "dateOfBirth": val("birth_date") or "",
+            "expiryDate": val("expiry_date") or "",
+            "gender": val("gender") or "",
+            "placeOfBirth": (val("birth_place") or "").upper(),
+            "_source": "mindee",
+        }
+    except Exception as e:
+        print("Mindee exception:", e)
+        return None
+
+async def extract_ocr(front_path: Path):
+    if MINDEE_API_KEY:
+        result = await run_mindee_ocr(front_path)
+        if result and result.get("passportNumber"):
+            return result
+    data = simulate_ocr()
+    data["_source"] = "simulated"
+    return data
+
 class UpdateApplication(BaseModel):
     personal: Optional[dict] = None
     email: Optional[str] = None
     phone: Optional[str] = None
     visaType: Optional[str] = None
+    status: Optional[str] = None
+    notes: Optional[str] = None
 
 class CreateOrder(BaseModel):
     applicationId: str
@@ -108,20 +122,12 @@ class ConfirmPayment(BaseModel):
     paymentId: Optional[str] = None
     orderId: Optional[str] = None
 
-# ===== Routes =====
-
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "service": "visable.ai", "time": now()}
+    return {"status": "ok", "service": "visable.ai", "ocr": "mindee" if MINDEE_API_KEY else "simulated", "time": now()}
 
 @app.post("/api/upload")
-async def upload_documents(
-    passportFront: UploadFile = File(...),
-    passportBack: UploadFile = File(...),
-    photograph: UploadFile = File(...),
-):
-    """Upload 3 files → save → run OCR → create application"""
-
+async def upload_documents(passportFront: UploadFile = File(...), passportBack: UploadFile = File(...), photograph: UploadFile = File(...)):
     async def save_file(upload: UploadFile, prefix: str) -> str:
         ext = Path(upload.filename or "file.jpg").suffix or ".jpg"
         filename = f"{prefix}-{uuid.uuid4().hex[:10]}{ext}"
@@ -134,42 +140,29 @@ async def upload_documents(
     back_name = await save_file(passportBack, "back")
     photo_name = await save_file(photograph, "photo")
 
-    ocr = simulate_ocr()
+    ocr = await extract_ocr(UPLOAD_DIR / front_name)
     app_id = f"VA-{datetime.utcnow().year}-{uuid.uuid4().hex[:6].upper()}"
 
+    personal = {k: v for k, v in ocr.items() if not k.startswith("_")}
     application = {
         "id": app_id,
         "status": "ocr_done",
         "createdAt": now(),
         "updatedAt": now(),
-        "files": {
-            "passportFront": front_name,
-            "passportBack": back_name,
-            "photograph": photo_name,
-        },
+        "notes": "",
+        "files": {"passportFront": front_name, "passportBack": back_name, "photograph": photo_name},
         "ocr": ocr,
-        "personal": dict(ocr),
+        "personal": personal,
         "contact": {"email": None, "phone": None},
         "visa": {"type": None, "amount": None},
-        "payment": {
-            "status": "pending",
-            "orderId": None,
-            "paymentId": None,
-            "paidAt": None,
-        },
+        "payment": {"status": "pending", "orderId": None, "paymentId": None, "paidAt": None},
     }
 
     db = read_db()
     db["applications"].insert(0, application)
     write_db(db)
 
-    return {
-        "success": True,
-        "applicationId": app_id,
-        "ocr": ocr,
-        "message": "Documents uploaded and OCR completed",
-    }
-
+    return {"success": True, "applicationId": app_id, "ocr": personal, "ocrSource": ocr.get("_source", "simulated"), "message": "OCR completed"}
 
 @app.patch("/api/application/{app_id}")
 def update_application(app_id: str, body: UpdateApplication):
@@ -177,9 +170,7 @@ def update_application(app_id: str, body: UpdateApplication):
     idx = next((i for i, a in enumerate(db["applications"]) if a["id"] == app_id), None)
     if idx is None:
         raise HTTPException(404, "Application not found")
-
     app = db["applications"][idx]
-
     if body.personal:
         app["personal"].update(body.personal)
     if body.email:
@@ -188,16 +179,17 @@ def update_application(app_id: str, body: UpdateApplication):
         app["contact"]["phone"] = body.phone
     if body.visaType:
         app["visa"]["type"] = body.visaType
-        # Amount in paise (for Razorpay)
         app["visa"]["amount"] = 14900 if body.visaType == "60" else 8900
-
-    app["status"] = "ready_for_payment"
+    if body.status:
+        app["status"] = body.status
+    if body.notes is not None:
+        app["notes"] = body.notes
+    if body.email or body.visaType:
+        app["status"] = app.get("status") if app.get("status") in ("paid", "approved") else "ready_for_payment"
     app["updatedAt"] = now()
     db["applications"][idx] = app
     write_db(db)
-
     return {"success": True, "application": app}
-
 
 @app.post("/api/create-order")
 def create_order(body: CreateOrder):
@@ -206,36 +198,16 @@ def create_order(body: CreateOrder):
     if not app:
         raise HTTPException(404, "Application not found")
     if not app["visa"]["type"] or not app["contact"]["email"]:
-        raise HTTPException(400, "Complete details and visa type first")
-
+        raise HTTPException(400, "Complete details first")
     order_id = f"order_{uuid.uuid4().hex[:14]}"
-    amount = app["visa"]["amount"]
-
     app["payment"]["orderId"] = order_id
     app["updatedAt"] = now()
-
-    # save
     for i, a in enumerate(db["applications"]):
         if a["id"] == body.applicationId:
             db["applications"][i] = app
             break
     write_db(db)
-
-    return {
-        "success": True,
-        "orderId": order_id,
-        "amount": amount,
-        "currency": "INR",
-        "key": "rzp_test_XXXXXXXX",  # Replace with real Razorpay test key
-        "name": "visable.ai",
-        "description": f"Dubai {app['visa']['type']}-Day Visit Visa",
-        "prefill": {
-            "email": app["contact"]["email"],
-            "contact": app["contact"]["phone"],
-        },
-        "applicationId": body.applicationId,
-    }
-
+    return {"success": True, "orderId": order_id, "amount": app["visa"]["amount"], "currency": "INR", "key": RAZORPAY_KEY_ID, "name": "visable.ai", "description": f"Dubai {app['visa']['type']}-Day Visit Visa", "prefill": {"email": app["contact"]["email"], "contact": app["contact"]["phone"]}, "applicationId": body.applicationId}
 
 @app.post("/api/confirm-payment")
 def confirm_payment(body: ConfirmPayment):
@@ -243,7 +215,6 @@ def confirm_payment(body: ConfirmPayment):
     idx = next((i for i, a in enumerate(db["applications"]) if a["id"] == body.applicationId), None)
     if idx is None:
         raise HTTPException(404, "Application not found")
-
     app = db["applications"][idx]
     app["payment"]["status"] = "paid"
     app["payment"]["paymentId"] = body.paymentId or f"pay_{uuid.uuid4().hex[:12]}"
@@ -251,17 +222,9 @@ def confirm_payment(body: ConfirmPayment):
     app["payment"]["paidAt"] = now()
     app["status"] = "paid"
     app["updatedAt"] = now()
-
     db["applications"][idx] = app
     write_db(db)
-
-    return {
-        "success": True,
-        "message": "Payment confirmed. Application is now being processed.",
-        "applicationId": body.applicationId,
-        "status": "paid",
-    }
-
+    return {"success": True, "message": "Payment confirmed", "applicationId": body.applicationId, "status": "paid"}
 
 @app.get("/api/application/{app_id}")
 def get_application(app_id: str):
@@ -271,34 +234,33 @@ def get_application(app_id: str):
         raise HTTPException(404, "Application not found")
     return {"success": True, "application": app}
 
-
 @app.get("/api/admin/applications")
 def list_applications():
     db = read_db()
-    return {
-        "success": True,
-        "total": len(db["applications"]),
-        "applications": db["applications"],
-    }
-
+    return {"success": True, "total": len(db["applications"]), "applications": db["applications"]}
 
 @app.post("/api/admin/approve/{app_id}")
 def approve_application(app_id: str):
     db = read_db()
-    idx = next((i for a, i in enumerate(db["applications"]) if a["id"] == app_id), None)
-    # fix
     idx = next((i for i, a in enumerate(db["applications"]) if a["id"] == app_id), None)
     if idx is None:
         raise HTTPException(404, "Not found")
-
     db["applications"][idx]["status"] = "approved"
     db["applications"][idx]["updatedAt"] = now()
     db["applications"][idx]["visaNumber"] = f"UAE{str(int(datetime.utcnow().timestamp()))[-8:]}"
     write_db(db)
     return {"success": True, "application": db["applications"][idx]}
 
+@app.delete("/api/admin/application/{app_id}")
+def delete_application(app_id: str):
+    db = read_db()
+    before = len(db["applications"])
+    db["applications"] = [a for a in db["applications"] if a["id"] != app_id]
+    if len(db["applications"]) == before:
+        raise HTTPException(404, "Not found")
+    write_db(db)
+    return {"success": True}
 
-# ===== Serve frontend =====
 app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
 
 @app.get("/")
@@ -311,12 +273,3 @@ def serve_spa(full_path: str):
     if file_path.exists() and file_path.is_file():
         return FileResponse(file_path)
     return FileResponse(PUBLIC_DIR / "index.html")
-
-
-if __name__ == "__main__":
-    import uvicorn
-    print("\n" + "=" * 45)
-    print("  visable.ai backend is LIVE")
-    print("  → http://localhost:3000")
-    print("=" * 45 + "\n")
-    uvicorn.run(app, host="0.0.0.0", port=3000)

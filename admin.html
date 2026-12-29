@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — visable.ai</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, system-ui, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+    .header { background: #1e293b; border-bottom: 1px solid #334155; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { font-size: 18px; font-weight: 700; }
+    .header a { color: #94a3b8; text-decoration: none; font-size: 14px; }
+    .header a:hover { color: #fff; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .stats { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+    .stat { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px 20px; min-width: 120px; }
+    .stat strong { display: block; font-size: 24px; font-weight: 800; color: #fff; }
+    .stat span { font-size: 12px; color: #94a3b8; }
+    .list { display: flex; flex-direction: column; gap: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; overflow: hidden; }
+    .card-head { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; cursor: pointer; }
+    .card-head:hover { background: #243044; }
+    .card-id { font-family: monospace; font-size: 13px; color: #94a3b8; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+    .badge-paid { background: #064e3b; color: #6ee7b7; }
+    .badge-approved { background: #1e3a8a; color: #93c5fd; }
+    .badge-ocr_done { background: #312e81; color: #a5b4fc; }
+    .badge-ready_for_payment { background: #78350f; color: #fcd34d; }
+    .badge-pending { background: #334155; color: #94a3b8; }
+    .card-body { display: none; padding: 20px; }
+    .card.open .card-body { display: block; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+    .imgs { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .imgs a { display: block; }
+    .imgs img { width: 140px; height: 100px; object-fit: cover; border-radius: 8px; border: 1px solid #334155; background: #0f172a; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 8px 12px; background: #0f172a; border: 1px solid #334155;
+      border-radius: 8px; color: #e2e8f0; font-family: inherit; font-size: 14px;
+    }
+    .field input:focus, .field textarea:focus { outline: none; border-color: #6366f1; }
+    .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    button {
+      padding: 8px 14px; border-radius: 8px; border: none; font-size: 13px;
+      font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .btn-primary { background: #4f46e5; color: #fff; }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-ghost { background: #334155; color: #e2e8f0; }
+    .empty { text-align: center; padding: 60px; color: #64748b; }
+    .meta { font-size: 12px; color: #64748b; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>visable.ai Admin</h1>
+    <a href="/">← Website</a>
+  </div>
+  <div class="wrap">
+    <div class="stats" id="stats"></div>
+    <div class="list" id="list"><div class="empty">Loading…</div></div>
+  </div>
+
+  <script>
+    const API = window.location.origin;
+
+    async function load() {
+      const res = await fetch(API + '/api/admin/applications');
+      const data = await res.json();
+      const apps = data.applications || [];
+
+      const paid = apps.filter(a => a.status === 'paid').length;
+      const approved = apps.filter(a => a.status === 'approved').length;
+      const pending = apps.filter(a => !['paid','approved'].includes(a.status)).length;
+
+      document.getElementById('stats').innerHTML = `
+        <div class="stat"><strong>${apps.length}</strong><span>Total</span></div>
+        <div class="stat"><strong>${paid}</strong><span>Paid</span></div>
+        <div class="stat"><strong>${approved}</strong><span>Approved</span></div>
+        <div class="stat"><strong>${pending}</strong><span>Pending</span></div>
+      `;
+
+      const list = document.getElementById('list');
+      if (!apps.length) {
+        list.innerHTML = '<div class="empty">No applications yet</div>';
+        return;
+      }
+
+      list.innerHTML = apps.map(a => {
+        const p = a.personal || {};
+        const c = a.contact || {};
+        const f = a.files || {};
+        const badge = 'badge-' + (a.status || 'pending').replace(/\s/g, '_');
+        const date = a.createdAt ? new Date(a.createdAt).toLocaleString() : '';
+
+        return `
+        <div class="card" id="card-${a.id}">
+          <div class="card-head" onclick="toggle('${a.id}')">
+            <div>
+              <div class="card-id">${a.id}</div>
+              <div style="font-weight:600;margin-top:4px">${p.fullName || '—'}</div>
+              <div class="meta">${date} · ${c.email || 'no email'}</div>
+            </div>
+            <span class="badge ${badge}">${a.status || 'pending'}</span>
+          </div>
+          <div class="card-body">
+            <div class="imgs">
+              ${f.passportFront ? `<a href="/uploads/${f.passportFront}" target="_blank"><img src="/uploads/${f.passportFront}" alt="Front"/></a>` : ''}
+              ${f.passportBack ? `<a href="/uploads/${f.passportBack}" target="_blank"><img src="/uploads/${f.passportBack}" alt="Back"/></a>` : ''}
+              ${f.photograph ? `<a href="/uploads/${f.photograph}" target="_blank"><img src="/uploads/${f.photograph}" alt="Photo"/></a>` : ''}
+            </div>
+            <div class="grid">
+              <div>
+                <div class="field"><label>Full Name</label><input id="name-${a.id}" value="${p.fullName||''}"/></div>
+                <div class="field"><label>Passport No</label><input id="pass-${a.id}" value="${p.passportNumber||''}"/></div>
+                <div class="field"><label>Nationality</label><input id="nat-${a.id}" value="${p.nationality||''}"/></div>
+                <div class="field"><label>DOB</label><input id="dob-${a.id}" value="${p.dateOfBirth||''}"/></div>
+              </div>
+              <div>
+                <div class="field"><label>Expiry</label><input id="exp-${a.id}" value="${p.expiryDate||''}"/></div>
+                <div class="field"><label>Gender</label><input id="gen-${a.id}" value="${p.gender||''}"/></div>
+                <div class="field"><label>Email</label><input id="email-${a.id}" value="${c.email||''}"/></div>
+                <div class="field"><label>Phone</label><input id="phone-${a.id}" value="${c.phone||''}"/></div>
+              </div>
+            </div>
+            <div class="field"><label>Notes</label><textarea id="notes-${a.id}" rows="2">${a.notes||''}</textarea></div>
+            <div class="field"><label>Status</label>
+              <select id="status-${a.id}">
+                <option value="ocr_done" ${a.status==='ocr_done'?'selected':''}>OCR Done</option>
+                <option value="ready_for_payment" ${a.status==='ready_for_payment'?'selected':''}>Ready for Payment</option>
+                <option value="paid" ${a.status==='paid'?'selected':''}>Paid</option>
+                <option value="approved" ${a.status==='approved'?'selected':''}>Approved</option>
+              </select>
+            </div>
+            <div class="actions">
+              <button class="btn-primary" onclick="save('${a.id}')">Save Changes</button>
+              ${a.status === 'paid' ? `<button class="btn-success" onclick="approve('${a.id}')">Approve Visa</button>` : ''}
+              <button class="btn-danger" onclick="del('${a.id}')">Delete</button>
+            </div>
+            ${a.visaNumber ? `<div class="meta" style="margin-top:12px">Visa No: <strong>${a.visaNumber}</strong></div>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function toggle(id) {
+      document.getElementById('card-' + id).classList.toggle('open');
+    }
+
+    async function save(id) {
+      const personal = {
+        fullName: document.getElementById('name-' + id).value,
+        passportNumber: document.getElementById('pass-' + id).value,
+        nationality: document.getElementById('nat-' + id).value,
+        dateOfBirth: document.getElementById('dob-' + id).value,
+        expiryDate: document.getElementById('exp-' + id).value,
+        gender: document.getElementById('gen-' + id).value,
+      };
+      await fetch(API + '/api/application/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          personal,
+          email: document.getElementById('email-' + id).value,
+          phone: document.getElementById('phone-' + id).value,
+          status: document.getElementById('status-' + id).value,
+          notes: document.getElementById('notes-' + id).value,
+        })
+      });
+      alert('Saved');
+      load();
+    }
+
+    async function approve(id) {
+      await fetch(API + '/api/admin/approve/' + id, { method: 'POST' });
+      load();
+    }
+
+    async function del(id) {
+      if (!confirm('Delete this application?')) return;
+      await fetch(API + '/api/admin/application/' + id, { method: 'DELETE' });
+      load();
+    }
+
+    load();
+    setInterval(load, 20000);
+  </script>
+</body>
+</html>
