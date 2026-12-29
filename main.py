@@ -21,6 +21,7 @@ from pydantic import BaseModel
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "rzp_test_XXXXXXXX")
 RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
 MINDEE_API_KEY = os.getenv("MINDEE_API_KEY", "")
+MINDEE_MODEL_ID = os.getenv("MINDEE_MODEL_ID", "0b2e1625-bea8-4e2a-8d98-0b3b87cb20e2")
 
 BASE = Path(__file__).parent
 UPLOAD_DIR = BASE / "uploads"
@@ -62,72 +63,122 @@ def simulate_ocr():
     return random.choice(samples)
 
 async def run_mindee_ocr(file_path: Path):
+    """Mindee V2 async extraction API"""
     if not MINDEE_API_KEY:
         return None
     try:
         import httpx
-        # Try international passport first, then India-specific
-        urls = [
-            "https://api.mindee.net/v1/products/mindee/passport/v1/predict",
-            "https://api.mindee.net/v1/products/mindee/passport_india/v1/predict",
-        ]
-        headers = {"Authorization": f"Token {MINDEE_API_KEY}"}
-        data = None
-        async with httpx.AsyncClient(timeout=45.0) as client:
-            for url in urls:
+        import asyncio
+
+        headers = {"Authorization": MINDEE_API_KEY}
+        enqueue_url = "https://api-v2.mindee.net/v2/inferences/enqueue"
+
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            with open(file_path, "rb") as f:
+                files = {"file": (file_path.name, f, "application/octet-stream")}
+                data = {"model_id": MINDEE_MODEL_ID}
+                resp = await client.post(enqueue_url, headers=headers, files=files, data=data)
+
+            print("Mindee enqueue:", resp.status_code, resp.text[:300])
+            if resp.status_code not in (200, 202):
+                # try products path
+                enqueue_url2 = "https://api-v2.mindee.net/v2/products/extraction/enqueue"
                 with open(file_path, "rb") as f:
-                    files = {"document": (file_path.name, f, "application/octet-stream")}
-                    resp = await client.post(url, headers=headers, files=files)
-                print("Mindee status:", resp.status_code, url.split("/")[-3])
-                if resp.status_code == 200:
-                    data = resp.json()
-                    break
+                    files = {"file": (file_path.name, f, "application/octet-stream")}
+                    data = {"model_id": MINDEE_MODEL_ID}
+                    resp = await client.post(enqueue_url2, headers=headers, files=files, data=data)
+                print("Mindee enqueue2:", resp.status_code, resp.text[:300])
+                if resp.status_code not in (200, 202):
+                    return None
+
+            job = resp.json().get("job") or resp.json()
+            polling_url = job.get("polling_url")
+            job_id = job.get("id")
+            result_url = job.get("result_url")
+
+            # Poll for result (max ~30s)
+            for _ in range(15):
+                await asyncio.sleep(2)
+                if polling_url:
+                    pr = await client.get(polling_url, headers=headers)
+                elif job_id:
+                    pr = await client.get(f"https://api-v2.mindee.net/v2/jobs/{job_id}", headers=headers)
                 else:
-                    print("Mindee body:", resp.text[:400])
-        if not data:
-            return None
+                    break
+                pj = pr.json()
+                status = (pj.get("job") or pj).get("status", "")
+                print("Mindee poll:", status)
+                if status in ("Processed", "Completed", "Success", "Done"):
+                    result_url = (pj.get("job") or pj).get("result_url") or result_url
+                    break
+                if status in ("Failed", "Error"):
+                    print("Mindee failed:", pj)
+                    return None
 
-        doc = data.get("document", {}).get("inference", {}).get("prediction", {})
+            if not result_url:
+                # try get inference
+                inf_id = (pj.get("job") or pj).get("id") or job_id
+                if inf_id:
+                    rr = await client.get(f"https://api-v2.mindee.net/v2/inferences/{inf_id}", headers=headers)
+                    result_data = rr.json()
+                else:
+                    return None
+            else:
+                rr = await client.get(result_url, headers=headers)
+                result_data = rr.json()
 
-        def val(field):
-            item = doc.get(field)
-            if item is None:
+            print("Mindee result keys:", list(result_data.keys())[:10])
+
+            # Parse fields from V2 response
+            fields = {}
+            inference = result_data.get("inference") or result_data.get("document") or result_data
+            result = inference.get("result") or inference.get("prediction") or inference
+            raw_fields = result.get("fields") or result
+
+            if isinstance(raw_fields, dict):
+                for k, v in raw_fields.items():
+                    if isinstance(v, dict):
+                        fields[k.lower()] = str(v.get("value") or v.get("content") or "")
+                    elif isinstance(v, list):
+                        fields[k.lower()] = " ".join(
+                            str(x.get("value") if isinstance(x, dict) else x) for x in v
+                        )
+                    else:
+                        fields[k.lower()] = str(v or "")
+
+            def get(*names):
+                for n in names:
+                    for k, v in fields.items():
+                        if n in k.replace(" ", "_") or n in k:
+                            if v and v.strip():
+                                return v.strip()
                 return ""
-            # Single field object
-            if isinstance(item, dict):
-                return str(item.get("value") or "")
-            # List of fields (e.g. given_names)
-            if isinstance(item, list):
-                parts = []
-                for x in item:
-                    if isinstance(x, dict) and x.get("value"):
-                        parts.append(str(x["value"]))
-                    elif isinstance(x, str):
-                        parts.append(x)
-                return " ".join(parts)
-            return str(item)
 
-        given = val("given_names") or val("given_name") or ""
-        surname = val("surname") or ""
-        full_name = f"{given} {surname}".strip()
-        passport_no = val("id_number") or val("passport_number") or ""
-        if not passport_no and not full_name:
-            print("Mindee returned empty fields:", list(doc.keys()))
-            return None
+            full_name = get("full_name", "fullname_names", "given_names", "name")
+            if not full_name:
+                given = get("given_names", "given_name", "first_name")
+                surname = get("surname", "last_name", "family_name")
+                full_name = f"{given} {surname}".strip()
 
-        return {
-            "fullName": full_name.upper(),
-            "passportNumber": passport_no.upper(),
-            "nationality": (val("country") or val("nationality") or val("country_code") or "").upper(),
-            "dateOfBirth": val("birth_date") or val("date_of_birth") or "",
-            "expiryDate": val("expiry_date") or val("date_of_expiry") or "",
-            "gender": val("gender") or "",
-            "placeOfBirth": (val("birth_place") or val("place_of_birth") or "").upper(),
-            "_source": "mindee",
-        }
+            passport_no = get("id_number", "passport_number", "document_number", "passport_no")
+            if not full_name and not passport_no:
+                print("Mindee empty fields:", fields)
+                return None
+
+            return {
+                "fullName": full_name.upper(),
+                "passportNumber": passport_no.upper(),
+                "nationality": get("country", "nationality", "country_code").upper(),
+                "dateOfBirth": get("birth_date", "date_of_birth", "dob"),
+                "expiryDate": get("expiry_date", "date_of_expiry", "expiry"),
+                "gender": get("gender", "sex"),
+                "placeOfBirth": get("birth_place", "place_of_birth").upper(),
+                "_source": "mindee",
+            }
     except Exception as e:
         print("Mindee exception:", type(e).__name__, str(e))
         return None
+
 
 async def extract_ocr(front_path: Path):
     if MINDEE_API_KEY:
@@ -301,6 +352,7 @@ async def ocr_debug():
     info = {
         "has_key": bool(MINDEE_API_KEY),
         "key_prefix": (MINDEE_API_KEY[:8] + "...") if MINDEE_API_KEY else None,
+        "model_id": MINDEE_MODEL_ID,
     }
     if not MINDEE_API_KEY:
         info["error"] = "MINDEE_API_KEY not set"
