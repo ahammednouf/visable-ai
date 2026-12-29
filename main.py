@@ -66,42 +66,75 @@ async def run_mindee_ocr(file_path: Path):
         return None
     try:
         import httpx
-        url = "https://api.mindee.net/v1/products/mindee/passport/v1/predict"
+        # Try international passport first, then India-specific
+        urls = [
+            "https://api.mindee.net/v1/products/mindee/passport/v1/predict",
+            "https://api.mindee.net/v1/products/mindee/passport_india/v1/predict",
+        ]
         headers = {"Authorization": f"Token {MINDEE_API_KEY}"}
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            with open(file_path, "rb") as f:
-                files = {"document": (file_path.name, f, "image/jpeg")}
-                resp = await client.post(url, headers=headers, files=files)
-        if resp.status_code != 200:
-            print("Mindee error:", resp.status_code, resp.text[:200])
+        data = None
+        async with httpx.AsyncClient(timeout=45.0) as client:
+            for url in urls:
+                with open(file_path, "rb") as f:
+                    files = {"document": (file_path.name, f, "application/octet-stream")}
+                    resp = await client.post(url, headers=headers, files=files)
+                print("Mindee status:", resp.status_code, url.split("/")[-3])
+                if resp.status_code == 200:
+                    data = resp.json()
+                    break
+                else:
+                    print("Mindee body:", resp.text[:400])
+        if not data:
             return None
-        data = resp.json()
+
         doc = data.get("document", {}).get("inference", {}).get("prediction", {})
+
         def val(field):
-            item = doc.get(field, {})
-            return item.get("value") if isinstance(item, dict) else ""
-        given = val("given_names") or ""
+            item = doc.get(field)
+            if item is None:
+                return ""
+            # Single field object
+            if isinstance(item, dict):
+                return str(item.get("value") or "")
+            # List of fields (e.g. given_names)
+            if isinstance(item, list):
+                parts = []
+                for x in item:
+                    if isinstance(x, dict) and x.get("value"):
+                        parts.append(str(x["value"]))
+                    elif isinstance(x, str):
+                        parts.append(x)
+                return " ".join(parts)
+            return str(item)
+
+        given = val("given_names") or val("given_name") or ""
         surname = val("surname") or ""
         full_name = f"{given} {surname}".strip()
+        passport_no = val("id_number") or val("passport_number") or ""
+        if not passport_no and not full_name:
+            print("Mindee returned empty fields:", list(doc.keys()))
+            return None
+
         return {
             "fullName": full_name.upper(),
-            "passportNumber": (val("id_number") or "").upper(),
-            "nationality": (val("country") or val("nationality") or "").upper(),
-            "dateOfBirth": val("birth_date") or "",
-            "expiryDate": val("expiry_date") or "",
+            "passportNumber": passport_no.upper(),
+            "nationality": (val("country") or val("nationality") or val("country_code") or "").upper(),
+            "dateOfBirth": val("birth_date") or val("date_of_birth") or "",
+            "expiryDate": val("expiry_date") or val("date_of_expiry") or "",
             "gender": val("gender") or "",
-            "placeOfBirth": (val("birth_place") or "").upper(),
+            "placeOfBirth": (val("birth_place") or val("place_of_birth") or "").upper(),
             "_source": "mindee",
         }
     except Exception as e:
-        print("Mindee exception:", e)
+        print("Mindee exception:", type(e).__name__, str(e))
         return None
 
 async def extract_ocr(front_path: Path):
     if MINDEE_API_KEY:
         result = await run_mindee_ocr(front_path)
-        if result and result.get("passportNumber"):
+        if result and (result.get("passportNumber") or result.get("fullName")):
             return result
+        print("Mindee failed or empty, using simulation")
     data = simulate_ocr()
     data["_source"] = "simulated"
     return data
