@@ -1,5 +1,5 @@
 """
-visable.ai — Dubai Visit Visa Backend
+Visable — Dubai Visit Visa Backend
 FastAPI + Mindee OCR + Razorpay-ready + improved admin
 """
 
@@ -33,7 +33,7 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 DATA_DIR.mkdir(exist_ok=True)
 PUBLIC_DIR.mkdir(exist_ok=True)
 
-app = FastAPI(title="visable.ai", version="1.1.0")
+app = FastAPI(title="Visable", version="1.1.0")
 
 
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -225,7 +225,7 @@ class ConfirmPayment(BaseModel):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "service": "visable.ai", "ocr": "mindee" if MINDEE_API_KEY else "simulated", "time": now()}
+    return {"status": "ok", "service": "Visable", "ocr": "mindee" if MINDEE_API_KEY else "simulated", "time": now()}
 
 @app.post("/api/upload")
 async def upload_documents(passportFront: UploadFile = File(...), passportBack: UploadFile = File(...), photograph: UploadFile = File(...)):
@@ -308,7 +308,7 @@ def create_order(body: CreateOrder):
             db["applications"][i] = app
             break
     write_db(db)
-    return {"success": True, "orderId": order_id, "amount": app["visa"]["amount"], "currency": "INR", "key": RAZORPAY_KEY_ID, "name": "visable.ai", "description": f"Dubai {app['visa']['type']}-Day Visit Visa", "prefill": {"email": app["contact"]["email"], "contact": app["contact"]["phone"]}, "applicationId": body.applicationId}
+    return {"success": True, "orderId": order_id, "amount": app["visa"]["amount"], "currency": "INR", "key": RAZORPAY_KEY_ID, "name": "Visable", "description": f"Dubai {app['visa']['type']}-Day Visit Visa", "prefill": {"email": app["contact"]["email"], "contact": app["contact"]["phone"]}, "applicationId": body.applicationId}
 
 @app.post("/api/confirm-payment")
 def confirm_payment(body: ConfirmPayment):
